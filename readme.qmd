@@ -1,0 +1,318 @@
+---
+title: "Machine Learning for Soccer"
+author: "Luis Martinez"
+format: gfm
+---
+
+## Source of the Data
+
+The data was extracted from Kaggle here is the link to the data respository:
+https://www.kaggle.com/datasets/shushrutsharma/top-5-football-leagues?select=FullShotsData.csv
+
+## Objective
+
+Utilize unsupervised learning algorithms to describe players shooting.
+
+This analysis can be used to find suitable players for specific needs of a team. 
+
+
+```{python}
+#| echo: false
+#| eval: true
+import pandas as pd
+import numpy as np
+from plotnine import *
+import matplotlib.pyplot as plt
+import seaborn as sns
+import re
+```
+
+## Overview of the Data
+
+### Summary Stats and Feature Selection
+Here we can observe the first rows of the data frame, as we can see we have a one action per row data.
+
+This means that each time a player makes a shot some statistics are recorded.
+
+Some key features that are worth mentioning are:
+-Player Name
+-Position (X, Y)
+-Result of the shot
+-Shot Type
+-Situation
+-Expected Goal
+-Last Action before the shot
+-Some contextual data (date, time, away team, home team, result)
+```{python}
+#| echo: false
+df = pd.read_csv("C:/Users/luism/Downloads/FullShotsData.csv.zip")
+df.head()
+```
+
+Lets analyze some summary statistics about the whole data and see what we can observe.
+
+From this information we can see that the most frequent player in the data is Cristiano Ronaldo.
+Cristiano takes 1,204 shots in this data set. 
+
+We can also take that most of the shots are missed and the mean distance from these shots.
+
+If we observe the X data the mean is 0.84, this means that it is approx 0.16 units away and   0.5 in y in width.
+The mean position is the center is 0.16 units away and just in the center.
+
+```{python}
+#| echo: false
+
+df.describe(include = 'all')
+```
+
+```{python}
+#| echo: false
+
+df.info()
+```
+
+Let's focus on some import features that we care more than others for the analysis.
+
+
+```{python}
+df = df[['minute', 'result', 'X', 'Y', 'xG', 'player', 'shotType', 'lastAction']]
+df.head()
+```
+
+Lets see how many unique players we have in the data set.
+
+```{python}
+len(df['player'].unique())
+```
+
+Before doing some aggregation, lets explore some graphical images about how our data looks like.
+
+What is the distribution of the expected goal of each shot.
+
+
+```{python}
+plot_1 = (
+    ggplot(data=df, mapping = aes(x = 'xG'))
+    + geom_density(fill = 'green', alpha = 0.3)
+    + theme(
+        panel_grid_major=element_blank(), # Turn of the background grid
+        panel_grid_minor=element_blank(),
+        panel_border=element_blank(),
+        panel_background=element_blank()
+        )
+    + labs(
+        x = "Expected Goal Value (Prob of Goal)",
+        title = "Distribution of Prob of Goal per Shot")
+)
+plot_1.save(filename = 'xg_density_plot.png', width = 6, height=4)
+```
+![Distribution of Expected Goals](xg_density_plot.png)
+It is obvious that the majority of the shots taken have less than 0.25 chance of being a goal.
+However, we can see that there is a slight bump in the 0.75 range.
+
+What are the best players with best xGoal? 
+
+```{python}
+best_xgoal = df.groupby('player')['xG'].mean().reset_index()
+best_xgoal.sort_values(by = 'xG', ascending = False)
+```
+
+This data is interesting, we have some players that are not who we thought.
+
+But this begs the question how many shots did they took ? Lets group all the data by player.
+
+First we need to dummy code the columns to see the categorical as 1s and 0s
+
+```{python}
+df = pd.get_dummies(df, columns=['result', 'shotType', 'lastAction'], dtype = int)
+```
+
+Now we can aggregate the information by player, but only information that would really help us.
+
+We want to know things that are associated as goals and some of the last action.
+
+Lets prepare the aggregation.
+```{python}
+agg_dict = {
+    'minute': 'mean',
+    'X': 'mean',
+    'Y': 'mean',
+    'xG': 'mean'
+    }
+
+#lets cherry pick some columns
+
+cols = df.columns.to_list()
+keeper = [bool(re.search(r'result|GoodSkill|Throughball|Pass|BallTouch', col)) for col in cols]
+keeper_col = df.columns[keeper]
+for col in keeper_col:
+    agg_dict[col] = 'sum'
+players = df.groupby('player').agg(agg_dict).reset_index()
+players
+```
+
+### Top Scorers and Player Stats
+
+We can now see our top scorers in our data set 
+
+```{python}
+players.sort_values(by='result_Goal', ascending=False)
+```
+
+Now these players are more known, since now we are focusing in top goals. 
+These stats span from the season 2014/2015 to 2019/2020.
+
+
+## Applying Unsupervised Learning
+
+### Preparing Data and Exploring K-Means
+Lets know cluster our players using K-means clustering.
+This will allow us to identify different types of players that we have when it comes
+to shots and scoring.
+
+
+Let's import from the scikit learn library for machine learning.
+```{python}
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_samples, silhouette_score
+```
+
+So let's demostrate how this works.
+
+Let's first just vizualise a two relationship status; for example goals and xGoal (Prob of goal).
+
+But first we must understand that our statistics are on different scales so we have to scale them.
+This works because now look at them as mean 0 and standard deviation 1.
+With this we can separate them by their value in standard deviations and not in raw values.
+This will keep out players who have very high prob of goal per shot (one shot) to appear as great scorers,
+since they will likely have very low goals.
+
+```{python}
+scaler = StandardScaler(with_mean=True, with_std=True)
+players_name = players['player'].astype(str)
+X = players.drop('player', axis = 1)
+X_scaled = scaler.fit_transform(X.values)
+X_scaled
+```
+
+
+Now that we have scaled data we can vizualise for exmaple a bivariate relationship (for now)
+
+```{python}
+X_scaled_df = pd.DataFrame(
+    data = X_scaled,
+    columns= X.columns,
+    index = X.index
+)
+
+scaled_players_df = pd.concat([players_name, X_scaled_df], axis = 1)
+
+plot_2 = (
+    ggplot(data = scaled_players_df, mapping = aes(x = 'result_Goal', y = 'xG'))
+    + geom_point()
+    + theme(
+    panel_grid_major=element_blank(), 
+    panel_grid_minor=element_blank(),
+    panel_border=element_blank(),
+    panel_background=element_blank()
+    )
+    + labs(
+        x = 'Goals',
+        y = 'Goal Probability',
+        title = 'Goals vs Mean Goal Probability per Shot',
+    )
+
+)
+plot_2.save(filename='plot_2.png', width=6, height = 4)
+```
+![Player Scatterplot for Goals and mean Goal Probability](plot_2.png)
+
+In this first relationship we can see that the majority of players are on the left side with very few goals but high
+goal probability, this because of shooting only when close.
+
+But we do have a group of players that score an enourmous amount, very far in standard deviations we can group them.
+
+### First Cluster
+
+Lets do a first cluster with KMeans and just try a number of clusters, then we will optimize this hyperparameter.
+
+
+```{python}
+kmeans1 = KMeans(
+    n_clusters= 5,
+    n_init=25,
+    max_iter= 100,
+    random_state= 123,
+    algorithm='lloyd'
+).fit(X_scaled)
+```
+
+Lets Merge it to our player Data
+
+
+```{python}
+players['cluster'] = kmeans1.labels_
+cluster_sizes = players["cluster"].value_counts().sort_index()
+cluster_sizes
+```
+
+We now can see how our algorithm has placed our players in groups.
+
+We can now visualize the data per player and keep a sense of how they are grouped.
+
+
+```{python}
+players_by_cluster = players[['player', 'cluster', 'result_Goal']].sort_values(["result_Goal", "cluster"])
+
+players_by_cluster
+```
+
+We can clearly see that at the very top we have some players that may be unknown and at the bottom our
+best performers are grouped together.
+
+
+### Visualizing the First Cluster
+
+We can now vizualise what makes each cluster unique and different.
+
+Preparing the data for easy plotting and seeing a heat map of the features
+```{python}
+from pandas.api.types import CategoricalDtype
+centers_df = (pd.DataFrame(kmeans1.cluster_centers_, columns = X.columns).assign(cluster = np.arange(0,5)).loc[:, ['cluster'] + X.columns.to_list()])
+
+center_long = (centers_df.melt(id_vars = ['cluster'], var_name = "features", value_name='values').copy())
+
+sorted_features = sorted([c for c in centers_df.columns if c != 'cluster'])
+
+center_long['features'] = center_long['features'].astype(CategoricalDtype(categories = sorted_features, ordered = True))
+```
+
+
+```{python}
+heat_1 = (
+    ggplot(data = center_long, mapping = aes(x = 'features', y = 'cluster', fill = 'values'))
+    + scale_y_continuous(breaks = list(range(0,5)))
+    + geom_tile()
+    + theme_bw()
+    + scale_fill_gradient2(
+        low='blue', mid = 'white', high='green',
+        midpoint= 0, na_value= 'grey'
+    )
+    + theme(                                             # Modify plot elements
+        panel_grid_major=element_blank(),
+        panel_grid_minor=element_blank(),
+        panel_border=element_blank(),
+        panel_background=element_blank()
+    )
+    + labs(
+        x = 'Features',
+        y = 'Cluster',
+        title = 'Cluster Centers (scaled)',
+        subtitle= 'Blue below avg, red above avg'
+    )
+    + coord_flip()
+)
+heat_1.save(filename='heat_map_1.png', width=6, height= 4)
+```
+![Heat Map of Feature Strenght per Cluster](heat_map_1.png)
