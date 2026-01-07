@@ -327,11 +327,11 @@ players.sort_values(by='result_Goal', ascending=False)
 | 2910 | Luis Suárez | 48.235641 | 0.881797 | 0.500549 | 0.209680 | 114 | 154 | 208 | 0 | 175 | 28 | 2 | 0 | 0 | 15 | 0 | 269 | 60 |
 | 1851 | Harry Kane | 46.648990 | 0.853015 | 0.505806 | 0.155483 | 189 | 148 | 229 | 2 | 205 | 19 | 5 | 1 | 0 | 7 | 0 | 317 | 27 |
 | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
-| 2496 | Julien Ielsch | 30.800000 | 0.837400 | 0.645000 | 0.039634 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2497 | Julien Laporte | 60.333333 | 0.896333 | 0.569667 | 0.028602 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2498 | Julien Ngoy | 92.000000 | 0.891000 | 0.307500 | 0.063689 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
-| 2500 | Julien Serrano | 69.000000 | 0.835500 | 0.570500 | 0.199296 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 5032 | Özkan Yildirim | 80.000000 | 0.936000 | 0.334000 | 0.083136 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| 3288 | Max Christiansen | 55.523810 | 0.781333 | 0.456810 | 0.026694 | 7 | 0 | 10 | 0 | 4 | 0 | 1 | 0 | 0 | 1 | 0 | 10 | 0 |
+| 3287 | Max Besuschkow | 4.000000 | 0.720000 | 0.624000 | 0.043390 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3286 | Max Aarons | 63.357143 | 0.876571 | 0.312214 | 0.046491 | 6 | 0 | 4 | 0 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 9 | 0 |
+| 3282 | Mauro Burruchaga | 62.000000 | 0.697000 | 0.723000 | 0.010065 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| 3280 | Maurizio Domizzi | 55.000000 | 0.904667 | 0.448000 | 0.065611 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 <p>5033 rows × 18 columns</p>
 </div>
@@ -417,10 +417,10 @@ plot_2 = (
     )
 
 )
-plot_2.save(filename='plot_2.png', width=6, height = 4)
+plot_2.save(filename='plot_2.png', width=8, height = 8)
 ```
 
-    C:\Users\luism\Coding\REV-M\rev-m\Lib\site-packages\plotnine\ggplot.py:623: PlotnineWarning: Saving 6 x 4 in image.
+    C:\Users\luism\Coding\REV-M\rev-m\Lib\site-packages\plotnine\ggplot.py:623: PlotnineWarning: Saving 8 x 8 in image.
     C:\Users\luism\Coding\REV-M\rev-m\Lib\site-packages\plotnine\ggplot.py:624: PlotnineWarning: Filename: plot_2.png
 
 ![Player Scatterplot for Goals and mean Goal Probability](plot_2.png)
@@ -549,10 +549,10 @@ heat_1 = (
     )
     + coord_flip()
 )
-heat_1.save(filename='heat_map_1.png', width=6, height= 4)
+heat_1.save(filename='heat_map_1.png', width=8, height= 8)
 ```
 
-    C:\Users\luism\Coding\REV-M\rev-m\Lib\site-packages\plotnine\ggplot.py:623: PlotnineWarning: Saving 6 x 4 in image.
+    C:\Users\luism\Coding\REV-M\rev-m\Lib\site-packages\plotnine\ggplot.py:623: PlotnineWarning: Saving 8 x 8 in image.
     C:\Users\luism\Coding\REV-M\rev-m\Lib\site-packages\plotnine\ggplot.py:624: PlotnineWarning: Filename: heat_map_1.png
 
 ![Heat Map of Feature Strenght per Cluster](heat_map_1.png)

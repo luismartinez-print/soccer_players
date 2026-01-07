@@ -224,7 +224,7 @@ plot_2 = (
     )
 
 )
-plot_2.save(filename='plot_2.png', width=6, height = 4)
+plot_2.save(filename='plot_2.png', width=8, height = 8)
 ```
 ![Player Scatterplot for Goals and mean Goal Probability](plot_2.png)
 
@@ -313,6 +313,6 @@ heat_1 = (
     )
     + coord_flip()
 )
-heat_1.save(filename='heat_map_1.png', width=6, height= 4)
+heat_1.save(filename='heat_map_1.png', width=8, height= 8)
 ```
 ![Heat Map of Feature Strenght per Cluster](heat_map_1.png)
